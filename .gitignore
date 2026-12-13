@@ -1,0 +1,7 @@
+# Source data and the .pbix (which embeds the data) are not published.
+*.pbix
+*.xlsx
+*.xls
+*.csv
+data/
+~$*

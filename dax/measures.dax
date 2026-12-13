@@ -1,0 +1,38 @@
+// Core measures used on the report pages.
+
+Total Publication =
+    DISTINCTCOUNT ( FactPublication[PublicationID] )
+
+Total Unique Researchers =
+    COUNTROWS ( DimLecturer )
+
+AuthorCount =
+    DISTINCTCOUNT ( FactPublicationAuthor[Authors_Clean] )
+
+// Cross-program collaboration matrix:
+// rows = DimStudyProgram, columns = disconnected ProdiFilter table.
+// Counts publications that have at least one author from each of the two programs.
+JointPublicationCount =
+VAR ProdiBaris = SELECTEDVALUE ( 'DimStudyProgram'[Program Studi] )
+VAR ProdiKolom = SELECTEDVALUE ( 'ProdiFilter'[Program Studi] )
+VAR Publikasi_Baris =
+    CALCULATETABLE (
+        VALUES ( 'FactPublicationAuthor'[PublicationID] ),
+        'DimStudyProgram'[Program Studi] = ProdiBaris
+    )
+VAR Publikasi_Kolom =
+    CALCULATETABLE (
+        VALUES ( 'FactPublicationAuthor'[PublicationID] ),
+        ALL ( 'DimStudyProgram' ),
+        'DimStudyProgram'[Program Studi] = ProdiKolom
+    )
+RETURN
+    COUNTROWS ( INTERSECT ( Publikasi_Baris, Publikasi_Kolom ) )
+
+Publications_Q1 = CALCULATE ( [Total Publication], DimCiteScoreRank[Quartil] = "Q1" )
+Publications_Q2 = CALCULATE ( [Total Publication], DimCiteScoreRank[Quartil] = "Q2" )
+Publications_Q3 = CALCULATE ( [Total Publication], DimCiteScoreRank[Quartil] = "Q3" )
+Publications_Q4 = CALCULATE ( [Total Publication], DimCiteScoreRank[Quartil] = "Q4" )
+Publications_Unknown = CALCULATE ( [Total Publication], DimCiteScoreRank[Quartil] = "Tidak Diketahui" )
+
+Q1_Share = DIVIDE ( [Publications_Q1], [Total Publication] )
